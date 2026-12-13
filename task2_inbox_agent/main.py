@@ -32,7 +32,7 @@ async def draft_reply(email: EmailRequest):
     knowledge_context = "Knowledge Brain is unavailable. Please review manually."
 
     try:
-        async with httpx.AsyncClient(timeout=15.0) as client:
+        async with httpx.AsyncClient(timeout=150.0) as client:
             response = await client.get(
                 KNOWLEDGE_BRAIN_URL,
                 params={"question": question},

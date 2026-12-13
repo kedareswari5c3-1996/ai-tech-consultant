@@ -1,44 +1,185 @@
-# AI Tech Consultant Capstone
+# AI Tech Consultant – Capstone Project
 
-## Overview
-This project aims to help a technology consulting team answer customer support questions, draft email replies, and prepare scopes of work from meeting transcripts.
+## Project Overview
 
-## Tasks
+AI Tech Consultant is an AI-powered support automation system designed to help a technology consulting team answer customer questions, prepare email replies, and generate professional project scopes from meeting transcripts.
 
-### Task 1: Knowledge Brain
-A Python and FastAPI service that collects Brilliant Directories support articles, stores their text locally, and searches for relevant information with source URLs.
+The project consists of three independent but connected applications.
 
-### Task 2: Inbox Agent
-An email assistant designed to prepare customer reply drafts using the Knowledge Brain and support human review.
+## Project Tasks
 
-### Task 3: Meeting-to-Scope-of-Work
-A tool designed to turn meeting transcripts into structured scopes of work, estimates, and proposals.
+### Task 1: Knowledge Brain – RAG Support Assistant
 
-## Technology Stack
-- Python
-- FastAPI and Uvicorn
-- HTTPX
-- Beautiful Soup and lxml
-- pytest
-- TypeScript or Python for additional tasks, depending on implementation
+A Python and FastAPI application that collects support articles from the Brilliant Directories support website and uses Retrieval-Augmented Generation (RAG) to answer customer questions.
 
-## Run Task 1
-Open PowerShell in the project root and run:
+**Features:**
+- Discovers support articles using the website sitemap and support sections.
+- Extracts and stores article content locally in JSON.
+- Searches relevant support articles based on customer questions.
+- Uses Ollama with the Llama 3.2 model to generate grounded answers.
+- Provides source information for answers.
+- Returns a human-expert fallback when relevant information is unavailable.
+- Supports scheduled daily content synchronization.
+
+**Technologies:** Python, FastAPI, HTTPX, BeautifulSoup, lxml, Ollama, Llama 3.2, pytest.
+
+### Task 2: Inbox Agent – Email Reply Assistant
+
+A Python and FastAPI application that prepares suggested customer email replies using information from the Knowledge Brain.
+
+**Features:**
+- Accepts customer sender, subject, and message.
+- Connects to the Knowledge Brain API.
+- Uses retrieved knowledge to prepare an email reply.
+- Provides a fallback response if the Knowledge Brain is unavailable.
+- Requires human review before sending.
+- Does not automatically send emails.
+
+**Technologies:** Python, FastAPI, HTTPX, Pydantic, Uvicorn.
+
+### Task 3: Meeting-to-Scope-of-Work Generator
+
+A Python and FastAPI application that converts meeting transcripts into structured scopes of work and proposal information.
+
+**Features:**
+- Accepts meeting transcript information.
+- Generates structured Scope of Work details.
+- Rejects transcripts that are too short.
+- Supports follow-up comparisons.
+- Requires approval before proposal progression.
+- Does not automatically send proposal emails.
+
+**Technologies:** Python, FastAPI, Pydantic, pytest.
+
+## Project Structure
+
+```text
+ai-tech-consultant/
+│
+├── task1_knowledge_brain/
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── crawler.py
+│   │   ├── search.py
+│   │   └── rag.py
+│   ├── data/
+│   │   └── articles.json
+│   ├── tests/
+│   ├── daily_sync.py
+│   └── requirements.txt
+│
+├── task2_inbox_agent/
+│   ├── main.py
+│   ├── requirements.txt
+│   └── README.md
+│
+├── task3_meeting_scope/
+│   ├── app/
+│   ├── data/
+│   ├── tests/
+│   └── requirements.txt
+│
+└── README.md
+```
+
+## Setup and Installation
+
+Python 3.14 or a compatible Python version is required.
+
+Each task has its own dependencies and virtual environment.
+
+Install dependencies from the relevant task folder:
 
 ```powershell
-.\task1_knowledge_brain\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+## Running the Applications
+
+### 1. Knowledge Brain
+
+```powershell
 cd task1_knowledge_brain
-python -m uvicorn app.main:app --reload
+.\.venv\Scripts\Activate.ps1
+python -m uvicorn app.main:app --reload --port 8000
 ```
 
-Open `http://127.0.0.1:8000/docs` to explore the API.
+API documentation:
 
-## Run Tests
-From the `task1_knowledge_brain` directory:
+http://127.0.0.1:8000/docs
+
+### 2. Inbox Agent
+
+Start the Knowledge Brain first. Then open another PowerShell window:
 
 ```powershell
-python -m pytest -v
+cd task2_inbox_agent
+.\.venv\Scripts\Activate.ps1
+python -m uvicorn main:app --reload --port 8001
 ```
 
-## Current Status and Limitations
-Task 1 currently supports basic sitemap crawling, local JSON storage, keyword-based search, source citations, and automated tests. Semantic retrieval, AI-generated answers, automated content updates, and human-review workflows still need implementation. Tasks 2 and 3 must be completed and tested before the full capstone is ready.
+API documentation:
+
+http://127.0.0.1:8001/docs
+
+### 3. Meeting-to-Scope-of-Work
+
+```powershell
+cd task3_meeting_scope
+python -m uvicorn app.main:app --reload --port 8002
+```
+
+API documentation:
+
+http://127.0.0.1:8002/docs
+
+## Running Automated Tests
+
+### Task 1
+
+```powershell
+cd task1_knowledge_brain
+.\.venv\Scripts\python.exe -m pytest tests -v
+```
+
+### Task 3
+
+```powershell
+cd task3_meeting_scope
+python -m pytest tests -v
+```
+
+## Testing Results
+
+**Task 1 – Knowledge Brain**
+- Article search test: Passed.
+- Source citation test: Passed.
+- Human fallback test: Passed.
+- Total: 3 tests passed.
+
+**Task 2 – Inbox Agent**
+- Manually tested through the FastAPI Swagger interface.
+- Successfully connected to the Knowledge Brain.
+- Successfully generated a customer email draft using retrieved support information.
+- Human review requirement verified.
+
+**Task 3 – Meeting-to-Scope-of-Work**
+- Home endpoint test: Passed.
+- Scope generation test: Passed.
+- Short transcript validation test: Passed.
+- Follow-up comparison test: Passed.
+- Proposal approval test: Passed.
+- No automatic email sending test: Passed.
+- Total: 6 tests passed.
+
+## Human Review and Responsible AI
+
+The applications include safeguards to keep humans involved in important decisions.
+
+- The Knowledge Brain provides a fallback when it cannot find relevant information.
+- The Inbox Agent prepares drafts but does not send emails automatically.
+- The proposal workflow requires approval and does not automatically send emails.
+
+## Conclusion
+
+This capstone demonstrates how AI, Retrieval-Augmented Generation, API integration, automated workflows, and human approval can be combined to improve technology consulting operations.

@@ -3,6 +3,8 @@ import json
 import re
 from pathlib import Path
 
+from app.rag import generate_grounded_answer
+
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "articles.json"
 
 STOP_WORDS = {
@@ -14,12 +16,23 @@ STOP_WORDS = {
 
 
 def search_articles(question: str, limit: int = 3) -> list[dict]:
-    """Search saved articles using keyword matching."""
+    """Find relevant articles using keyword matching."""
+
     if not DATA_FILE.exists():
         return []
 
     with DATA_FILE.open("r", encoding="utf-8") as file:
         articles = json.load(file)
+
+    # If the database contains individual Brilliant Directories
+    # articles, prioritize those. Otherwise, allow test/sample URLs.
+    support_articles = [
+        article for article in articles
+        if "/support/solutions/articles/" in article.get("url", "")
+    ]
+
+    if support_articles:
+        articles = support_articles
 
     words = set(re.findall(r"\b[a-z0-9]+\b", question.lower()))
     words -= STOP_WORDS
@@ -31,30 +44,41 @@ def search_articles(question: str, limit: int = 3) -> list[dict]:
 
     for article in articles:
         title = article.get("title", "")
-        text = article.get("text", "")
-        title_lower = title.lower()
-        content_lower = text.lower()
+        content = article.get("text", "")
+        article_url = article.get("url", "")
 
-        score = sum(
-            3 * len(re.findall(r"\b" + re.escape(word) + r"\b", title_lower))
-            + len(re.findall(r"\b" + re.escape(word) + r"\b", content_lower))
+        title_lower = title.lower()
+        content_lower = content.lower()
+
+        title_matches = sum(
+            len(re.findall(r"\b" + re.escape(word) + r"\b", title_lower))
             for word in words
         )
 
-        if score > 0:
+        content_matches = sum(
+            len(re.findall(r"\b" + re.escape(word) + r"\b", content_lower))
+            for word in words
+        )
+
+        score = (title_matches * 20) + content_matches
+
+        if score >= 30:
             results.append({
                 "title": title,
-                "url": article["url"],
+                "url": article_url,
                 "score": score,
-                "snippet": text[:500],
+                "snippet": content[:500],
+                "text": content[:18000],
             })
 
     results.sort(key=lambda item: item["score"], reverse=True)
+
     return results[:limit]
 
 
 def answer_question(question: str) -> dict:
-    """Return relevant sources and avoid unsupported answers."""
+    """Generate an AI answer using retrieved articles."""
+
     if not question.strip():
         return {
             "answer": "Please enter a question.",
@@ -72,18 +96,18 @@ def answer_question(question: str) -> dict:
             "sources": [],
         }
 
+    answer = generate_grounded_answer(question, results)
+
+    sources = [
+        {
+            "title": item["title"],
+            "url": item["url"],
+            "snippet": item["snippet"],
+        }
+        for item in results
+    ]
+
     return {
-        "answer": (
-            "I found potentially relevant support articles. "
-            "Please review the sources to verify the answer. "
-            "AI-generated answers have not been enabled yet."
-        ),
-        "sources": [
-            {
-                "title": item["title"],
-                "url": item["url"],
-                "snippet": item["snippet"],
-            }
-            for item in results
-        ],
+        "answer": answer,
+        "sources": sources,
     }

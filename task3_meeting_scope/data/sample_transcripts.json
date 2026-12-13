@@ -1,0 +1,24 @@
+
+[
+  {
+    "id": "meeting_1",
+    "type": "initial_meeting",
+    "client_name": "ABC Company",
+    "project_name": "Customer Support Portal",
+    "transcript": "Client: We need a customer support portal. Customers should register, log in, submit tickets, and track ticket status. Support agents should assign tickets and update their status. We also want an admin dashboard with ticket counts. Consultant: We will review existing product capabilities before recommending custom development. Client: Please include email notifications as a requirement for evaluation."
+  },
+  {
+    "id": "meeting_2",
+    "type": "initial_meeting",
+    "client_name": "GreenLeaf Retail",
+    "project_name": "Retail Inventory Dashboard",
+    "transcript": "Client: Our team needs an inventory dashboard. Staff should add and update products, view current stock, and receive low-stock alerts. Managers want monthly inventory reports. Consultant: We need to confirm integrations and reporting capabilities before estimating final delivery. Client: Include user login and role-based access in the proposed scope."
+  },
+  {
+    "id": "meeting_3",
+    "type": "follow_up_meeting",
+    "client_name": "ABC Company",
+    "project_name": "Customer Support Portal",
+    "transcript": "Client: After reviewing the first scope, we want to add file attachments to support tickets and allow customers to rate resolved tickets. We no longer need the initial dashboard chart, but we still need ticket counts. Consultant: We will compare these changes with the earlier scope and ask you to approve the revised proposal. Client: Please show all additions and removals clearly."
+  }
+]
